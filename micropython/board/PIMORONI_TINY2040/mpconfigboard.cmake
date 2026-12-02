@@ -1,4 +1,5 @@
 # cmake file for Pimoroni Tiny 2040
+set(PICO_PLATFORM "rp2040")
 
 # Board specific version of the frozen manifest
 set(MICROPY_FROZEN_MANIFEST ${MICROPY_BOARD_DIR}/manifest.py)
