@@ -261,6 +261,43 @@ namespace motor {
       pwms.load_pwm();
   }
 
+  PulseAlignment MotorCluster::alignment(uint8_t motor) const {
+    assert(motor < pwms.get_chan_pair_count());
+    return pwms.get_chan_alignment(POS_MOTOR(motor));
+  }
+
+  void MotorCluster::alignment(uint8_t motor, PulseAlignment alignment, bool load) {
+    assert(motor < pwms.get_chan_pair_count());
+    pwms.set_chan_alignment(POS_MOTOR(motor), alignment, false);
+    pwms.set_chan_alignment(NEG_MOTOR(motor), alignment, load);
+  }
+
+  void MotorCluster::alignment(const uint8_t *motors, uint8_t length, PulseAlignment alignment, bool load) {
+    assert(motors != nullptr);
+    for(uint8_t i = 0; i < length; i++) {
+      this->alignment(motors[i], alignment, false);
+    }
+    if(load)
+      pwms.load_pwm();
+  }
+
+  void MotorCluster::alignment(std::initializer_list<uint8_t> motors, PulseAlignment alignment, bool load) {
+    for(auto motor : motors) {
+      this->alignment(motor, alignment, false);
+    }
+    if(load)
+      pwms.load_pwm();
+  }
+
+  void MotorCluster::all_to_alignment(PulseAlignment alignment, bool load) {
+    uint8_t motor_count = pwms.get_chan_pair_count();
+    for(uint8_t motor = 0; motor < motor_count; motor++) {
+      this->alignment(motor, alignment, false);
+    }
+    if(load)
+      pwms.load_pwm();
+  }
+
   float MotorCluster::frequency() const {
     return pwm_frequency;
   }

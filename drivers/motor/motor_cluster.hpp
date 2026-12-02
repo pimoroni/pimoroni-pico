@@ -96,6 +96,12 @@ namespace motor {
     void phase(std::initializer_list<uint8_t> motors, float phase, bool load = true);
     void all_to_phase(float phase, bool load = true);
 
+    PulseAlignment alignment(uint8_t motor) const;
+    void alignment(uint8_t motor, PulseAlignment alignment, bool load = true);
+    void alignment(const uint8_t *motors, uint8_t length, PulseAlignment alignment, bool load = true);
+    void alignment(std::initializer_list<uint8_t> motors, PulseAlignment alignment, bool load = true);
+    void all_to_alignment(PulseAlignment alignment, bool load = true);
+
     float frequency() const;
     bool frequency(float freq);
 
