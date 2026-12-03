@@ -19,12 +19,25 @@ namespace brushless {
   }
 
   Brushless::~Brushless() {
+    // Reset the pins still on PWM. A pin on any other function, such as PIO, must have
+    // been taken by another driver since this one stopped using it
     uint8_t pins[6];
     uint8_t pin_count = owned_pins(pins);
-    hw_clear_bits(&pwm_hw->en, slice_mask());
     for(uint8_t i = 0; i < pin_count; i++) {
-      gpio_set_function(pins[i], GPIO_FUNC_NULL);
+      if(gpio_get_function(pins[i]) == GPIO_FUNC_PWM) {
+        gpio_set_function(pins[i], GPIO_FUNC_NULL);
+      }
     }
+
+    // Stop the slices this used, except any with a pin still on PWM after the reset
+    // above, since that pin must belong to another driver
+    uint32_t mask = slice_mask();
+    for(uint gpio = 0; gpio < NUM_BANK0_GPIOS; gpio++) {
+      if(gpio_get_function(gpio) == GPIO_FUNC_PWM) {
+        mask &= ~(1u << pwm_gpio_to_slice_num(gpio));
+      }
+    }
+    hw_clear_bits(&pwm_hw->en, mask);
   }
 
   bool Brushless::init() {
