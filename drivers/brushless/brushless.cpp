@@ -16,6 +16,14 @@ namespace brushless {
     , inverse_pins_used(true)
     , pwm_period(1), pwm_frequency(freq), state(direction) {
     find_conflicts();
+
+    const uint8_t signals[] = {signal_pins.u, signal_pins.v, signal_pins.w};
+    const uint8_t inverses[] = {inverse_pins.u, inverse_pins.v, inverse_pins.w};
+    for(uint8_t leg = 0; leg < BrushlessState::NUM_LEGS; leg++) {
+      if(pwm_gpio_to_slice_num(signals[leg]) == pwm_gpio_to_slice_num(inverses[leg])) {
+        legs_sharing_slice |= (1u << leg);
+      }
+    }
   }
 
   Brushless::~Brushless() {
@@ -185,9 +193,9 @@ namespace brushless {
       gpio_set_function(pins[i], GPIO_FUNC_PWM);
     }
 
-    // An inverse leg is its signal's compare level with the output inverted,
-    // an exact complement with coincident edges and no deadtime: the gate
-    // driver owns its own. Only owned channels have their invert bit set
+    // An inverse leg takes its signal's compare level with the output inverted.
+    // That makes an exact complement with coincident edges and no deadtime, since
+    // the gate driver adds its own. Only owned channels have their invert bit set
     if(inverse_pins_used) {
       const uint8_t inverses[] = {inverse_pins.u, inverse_pins.v, inverse_pins.w};
       for(auto pin : inverses) {
@@ -209,9 +217,17 @@ namespace brushless {
     const uint8_t inverses[] = {inverse_pins.u, inverse_pins.v, inverse_pins.w};
     for(uint8_t leg = 0; leg < BrushlessState::NUM_LEGS; leg++) {
       uint32_t level = BrushlessState::duty_to_level(state.applied_duty(leg), pwm_period);
-      pwm_set_gpio_level(signals[leg], level);
-      if(inverse_pins_used) {
-        pwm_set_gpio_level(inverses[leg], level);
+
+      // Check if the leg's signal and inverse share a slice
+      if(legs_sharing_slice & (1u << leg)) {
+        // Set both in one write, so a period boundary cannot fall between them
+        pwm_set_both_levels(pwm_gpio_to_slice_num(signals[leg]), level, level);
+      }
+      else {
+        pwm_set_gpio_level(signals[leg], level);
+        if(inverse_pins_used) {
+          pwm_set_gpio_level(inverses[leg], level);
+        }
       }
     }
   }

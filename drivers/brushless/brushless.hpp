@@ -33,6 +33,9 @@ namespace brushless {
     uint conflict_pin_a = PIN_UNUSED;
     uint conflict_pin_b = PIN_UNUSED;
 
+    // One bit per leg, set where the leg's signal and inverse are the two channels of one slice
+    uint8_t legs_sharing_slice = 0;
+
 
     //--------------------------------------------------
     // Constructors/Destructor
