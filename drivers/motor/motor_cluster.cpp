@@ -52,8 +52,7 @@ namespace motor {
         for(uint8_t motor = 0; motor < motor_count; motor++) {
           pwms.set_chan_level(POS_MOTOR(motor), 0, false);
           pwms.set_chan_level(NEG_MOTOR(motor), 0, false);
-          pwms.set_chan_offset(POS_MOTOR(motor), (uint32_t)(configs[motor].phase * (float)pwm_period), false);
-          pwms.set_chan_offset(NEG_MOTOR(motor), (uint32_t)(configs[motor].phase * (float)pwm_period), false);
+          apply_phase(motor, false);
         }
 
         // Set the new wrap (should be 1 less than the period to get full 0 to 100%)
@@ -232,7 +231,7 @@ namespace motor {
   void MotorCluster::phase(uint8_t motor, float phase, bool load) {
     assert(motor < pwms.get_chan_pair_count());
     configs[motor].phase = MIN(MAX(phase, 0.0f), 1.0f);
-    pwms.set_chan_offset(motor, (uint32_t)(configs[motor].phase * (float)pwms.get_wrap()), load);
+    apply_phase(motor, load);
   }
 
   void MotorCluster::phase(const uint8_t *motors, uint8_t length, float phase, bool load) {
@@ -317,8 +316,7 @@ namespace motor {
         uint8_t motor_count = pwms.get_chan_pair_count();
         for(uint motor = 0; motor < motor_count; motor++) {
           apply_duty(motor, states[motor].get_deadzoned_duty(), configs[motor].mode, false);
-          pwms.set_chan_offset(POS_MOTOR(motor), (uint32_t)(configs[motor].phase * (float)pwm_period), false);
-          pwms.set_chan_offset(NEG_MOTOR(motor), (uint32_t)(configs[motor].phase * (float)pwm_period), false);
+          apply_phase(motor, false);
         }
 
         // Set the new wrap (should be 1 less than the period to get full 0 to 100%)
@@ -749,6 +747,13 @@ namespace motor {
       pwms.set_chan_level(POS_MOTOR(motor), 0, false);
       pwms.set_chan_level(NEG_MOTOR(motor), 0, load);
     }
+  }
+
+  void MotorCluster::apply_phase(uint8_t motor, bool load) {
+    // Both channels of a motor's pair share one offset, keeping their pulses in step
+    uint32_t offset = (uint32_t)(configs[motor].phase * (float)pwm_period);
+    pwms.set_chan_offset(POS_MOTOR(motor), offset, false);
+    pwms.set_chan_offset(NEG_MOTOR(motor), offset, load);
   }
 
   void MotorCluster::create_motor_states(Direction direction, float speed_scale, float zeropoint,
