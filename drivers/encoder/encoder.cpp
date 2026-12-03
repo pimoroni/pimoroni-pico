@@ -119,11 +119,19 @@ Encoder::~Encoder() {
       }
     }
 
-    // Reset all the pins this PWM will control back to an unused state
-    gpio_set_function(enc_pins.a, GPIO_FUNC_NULL);
-    gpio_set_function(enc_pins.b, GPIO_FUNC_NULL);
+    // Reset the A and B pins still on this PIO. A pin on any other function, such as
+    // PWM, must have been taken by another driver since this one stopped using it
+    gpio_function_t function = (gpio_function_t)pio_get_funcsel(pio);
+    const uint pins[] = {enc_pins.a, enc_pins.b};
+    for(uint pin : pins) {
+      if(gpio_get_function(pin) == function) {
+        gpio_set_function(pin, GPIO_FUNC_NULL);
+      }
+    }
 
-    if(enc_common_pin != PIN_UNUSED) {
+    // Check if the common pin was one init() drove low, and is still on SIO
+    if((enc_common_pin != PIN_UNUSED) && (enc_common_pin < NUM_BANK0_GPIOS) &&
+       (gpio_get_function(enc_common_pin) == GPIO_FUNC_SIO)) {
       gpio_set_function(enc_common_pin, GPIO_FUNC_NULL);
     }
   }

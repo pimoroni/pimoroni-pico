@@ -210,9 +210,15 @@ PWMCluster::~PWMCluster() {
       irq_remove_handler(DMA_IRQ_NUM(DMA_IRQ_INDEX), dma_interrupt_handler);
     }
 
-    // Reset all the pins this PWM will control back to an unused state
+    // Reset the pins still on this PIO. A pin on any other function, such as PWM, must
+    // have been taken by another driver since this one stopped using it. No cluster on
+    // this PIO can have taken one, since this cluster's span stays claimed until here
+    gpio_function_t function = (gpio_function_t)pio_get_funcsel(pio);
     for(uint channel = 0; channel < channel_count; channel++) {
-      gpio_set_function(channel_to_pin_map[channel], GPIO_FUNC_NULL);
+      uint pin = channel_to_pin_map[channel];
+      if(gpio_get_function(pin) == function) {
+        gpio_set_function(pin, GPIO_FUNC_NULL);
+      }
     }
 
     pwm_deallocate(allocation);
