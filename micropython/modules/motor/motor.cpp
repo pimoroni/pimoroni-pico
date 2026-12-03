@@ -249,7 +249,7 @@ extern mp_obj_t Motor_duty(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_duty].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->duty());
     }
     else {
@@ -271,7 +271,7 @@ extern mp_obj_t Motor_speed(size_t n_args, const mp_obj_t *pos_args, mp_map_t *k
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_speed].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->speed());
     }
     else {
@@ -293,7 +293,7 @@ extern mp_obj_t Motor_frequency(size_t n_args, const mp_obj_t *pos_args, mp_map_
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_freq].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->frequency());
     }
     else {
@@ -416,7 +416,7 @@ extern mp_obj_t Motor_direction(size_t n_args, const mp_obj_t *pos_args, mp_map_
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_direction].u_obj == mp_const_none) {
         return mp_obj_new_int(self->motor->direction());
     }
     else {
@@ -442,7 +442,7 @@ extern mp_obj_t Motor_speed_scale(size_t n_args, const mp_obj_t *pos_args, mp_ma
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_speed_scale].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->speed_scale());
     }
     else {
@@ -468,7 +468,7 @@ extern mp_obj_t Motor_zeropoint(size_t n_args, const mp_obj_t *pos_args, mp_map_
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_zeropoint].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->zeropoint());
     }
     else {
@@ -494,7 +494,7 @@ extern mp_obj_t Motor_deadzone(size_t n_args, const mp_obj_t *pos_args, mp_map_t
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_deadzone].u_obj == mp_const_none) {
         return mp_obj_new_float(self->motor->deadzone());
     }
     else {
@@ -520,7 +520,7 @@ extern mp_obj_t Motor_decay_mode(size_t n_args, const mp_obj_t *pos_args, mp_map
 
     _Motor_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Motor_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_mode].u_obj == mp_const_none) {
         return mp_obj_new_int(self->motor->decay_mode());
     }
     else {
@@ -930,7 +930,7 @@ extern mp_obj_t MotorCluster_duty(size_t n_args, const mp_obj_t *pos_args, mp_ma
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_duty].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -1009,7 +1009,7 @@ extern mp_obj_t MotorCluster_speed(size_t n_args, const mp_obj_t *pos_args, mp_m
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_speed].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -1089,7 +1089,7 @@ extern mp_obj_t MotorCluster_phase(size_t n_args, const mp_obj_t *pos_args, mp_m
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_phase].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -1162,7 +1162,7 @@ extern mp_obj_t MotorCluster_frequency(size_t n_args, const mp_obj_t *pos_args, 
 
     _MotorCluster_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _MotorCluster_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_freq].u_obj == mp_const_none) {
         return mp_obj_new_float(self->cluster->frequency());
     }
     else {
@@ -1553,7 +1553,7 @@ extern mp_obj_t MotorCluster_direction(size_t n_args, const mp_obj_t *pos_args, 
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_direction].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -1662,7 +1662,7 @@ static mp_obj_t MotorCluster_float_property(size_t n_args, const mp_obj_t *pos_a
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_value].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -1844,7 +1844,7 @@ extern mp_obj_t MotorCluster_decay_mode(size_t n_args, const mp_obj_t *pos_args,
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_mode].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
