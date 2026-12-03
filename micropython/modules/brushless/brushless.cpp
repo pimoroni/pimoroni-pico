@@ -284,7 +284,7 @@ extern mp_obj_t Brushless_frequency(size_t n_args, const mp_obj_t *pos_args, mp_
 
     _Brushless_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Brushless_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_freq].u_obj == mp_const_none) {
         return mp_obj_new_float(self->brushless->frequency());
     }
     else {
@@ -310,7 +310,7 @@ extern mp_obj_t Brushless_direction(size_t n_args, const mp_obj_t *pos_args, mp_
 
     _Brushless_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Brushless_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_direction].u_obj == mp_const_none) {
         return mp_obj_new_int((int)self->brushless->direction());
     }
     else {
@@ -840,7 +840,7 @@ extern mp_obj_t BrushlessCluster_phase(size_t n_args, const mp_obj_t *pos_args, 
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_phase].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motors].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
@@ -910,7 +910,7 @@ extern mp_obj_t BrushlessCluster_frequency(size_t n_args, const mp_obj_t *pos_ar
 
     _BrushlessCluster_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _BrushlessCluster_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_freq].u_obj == mp_const_none) {
         return mp_obj_new_float(self->cluster->frequency());
     }
     else {
@@ -944,7 +944,7 @@ extern mp_obj_t BrushlessCluster_direction(size_t n_args, const mp_obj_t *pos_ar
     else if(motor < 0 || motor >= motor_count)
         mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
     else {
-        if(n_args <= 2) {
+        if(args[ARG_direction].u_obj == mp_const_none) {
             return mp_obj_new_int((int)self->cluster->direction((uint)motor));
         }
         else {
