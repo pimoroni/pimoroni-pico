@@ -236,7 +236,7 @@ extern mp_obj_t Encoder_direction(size_t n_args, const mp_obj_t *pos_args, mp_ma
 
     _Encoder_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Encoder_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_direction].u_obj == mp_const_none) {
         return mp_obj_new_int(self->encoder->direction());
     }
     else {
@@ -262,7 +262,7 @@ extern mp_obj_t Encoder_counts_per_rev(size_t n_args, const mp_obj_t *pos_args, 
 
     _Encoder_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _Encoder_obj_t);
 
-    if(n_args <= 1) {
+    if(args[ARG_counts_per_rev].u_obj == mp_const_none) {
         return mp_obj_new_float(self->encoder->counts_per_rev());
     }
     else {
