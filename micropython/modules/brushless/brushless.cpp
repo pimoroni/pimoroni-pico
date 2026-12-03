@@ -190,7 +190,11 @@ mp_obj_t Brushless_make_new(const mp_obj_type_t *type, size_t n_args, size_t n_k
 /***** Destructor ******/
 mp_obj_t Brushless___del__(mp_obj_t self_in) {
     _Brushless_obj_t *self = MP_OBJ_TO_PTR2(self_in, _Brushless_obj_t);
-    m_del_class(Brushless, self->brushless);
+    // Cleared, so a direct call and the collector's later one free the object only once
+    if(self->brushless != nullptr) {
+        m_del_class(Brushless, self->brushless);
+        self->brushless = nullptr;
+    }
     return mp_const_none;
 }
 
@@ -539,7 +543,11 @@ mp_obj_t BrushlessCluster_make_new(const mp_obj_type_t *type, size_t n_args, siz
 /***** Destructor ******/
 mp_obj_t BrushlessCluster___del__(mp_obj_t self_in) {
     _BrushlessCluster_obj_t *self = MP_OBJ_TO_PTR2(self_in, _BrushlessCluster_obj_t);
-    m_del_class(BrushlessCluster, self->cluster);
+    // Cleared, so a direct call and the collector's later one free the object only once
+    if(self->cluster != nullptr) {
+        m_del_class(BrushlessCluster, self->cluster);
+        self->cluster = nullptr;
+    }
     return mp_const_none;
 }
 
