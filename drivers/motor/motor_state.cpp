@@ -118,7 +118,7 @@ namespace motor {
   }
 
   float MotorState::get_zeropoint() const {
-    return motor_scale;
+    return motor_zeropoint;
   }
 
   void MotorState::set_zeropoint(float zeropoint) {
