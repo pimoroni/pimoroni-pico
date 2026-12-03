@@ -8,8 +8,15 @@ namespace motor {
   }
 
   Motor::Driver::~Driver() {
-    gpio_set_function(motor_pins.first, GPIO_FUNC_NULL);
-    gpio_set_function(motor_pins.second, GPIO_FUNC_NULL);
+    // Reset the pins still on PWM or SIO. A pin on any other function, such as PIO, must
+    // have been taken by another driver since this one stopped using it
+    const uint8_t pins[] = {motor_pins.first, motor_pins.second};
+    for(uint8_t pin : pins) {
+      gpio_function_t function = gpio_get_function(pin);
+      if(function == GPIO_FUNC_PWM || function == GPIO_FUNC_SIO) {
+        gpio_set_function(pin, GPIO_FUNC_NULL);
+      }
+    }
   }
 
   const pin_pair& Motor::Driver::pins() const {
