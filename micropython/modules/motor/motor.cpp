@@ -1178,7 +1178,7 @@ extern mp_obj_t MotorCluster_alignment(size_t n_args, const mp_obj_t *pos_args, 
     if(motor_count == 0)
         mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
     else {
-        if(n_args <= 2) {
+        if(args[ARG_alignment].u_obj == mp_const_none) {
             int motor = mp_obj_get_int(args[ARG_motor].u_obj);
             if(motor < 0 || motor >= motor_count)
                 mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
