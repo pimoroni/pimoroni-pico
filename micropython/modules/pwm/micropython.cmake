@@ -20,3 +20,13 @@ target_compile_definitions(usermod_${MOD_NAME} INTERFACE
 )
 
 target_link_libraries(usermod INTERFACE usermod_${MOD_NAME})
+
+# The pwm module, which exposes PWMCluster to Python. The driver above is always built for servo
+# and motor, so a board calls `enable_pwm_cluster()` to add the module as well.
+set(PWM_MODULE_DIR ${CMAKE_CURRENT_LIST_DIR})
+function(enable_pwm_cluster)
+    target_sources(usermod_pwm INTERFACE
+        ${PWM_MODULE_DIR}/pwm.c
+        ${PWM_MODULE_DIR}/pwm.cpp
+    )
+endfunction()
