@@ -172,6 +172,7 @@ namespace motor {
     //--------------------------------------------------
   private:
     void apply_duty(uint8_t motor, float duty, DecayMode mode, bool load);
+    void apply_phase(uint8_t motor, bool load);
     void create_motor_states(Direction direction, float speed_scale, float zeropoint,
                              float deadzone, DecayMode mode, bool auto_phase);
   };

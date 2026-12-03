@@ -71,7 +71,7 @@ namespace servo {
         uint8_t servo_count = pwms.get_chan_count();
         for(uint8_t servo = 0; servo < servo_count; servo++) {
           pwms.set_chan_level(servo, 0, false);
-          pwms.set_chan_offset(servo, (uint32_t)(servo_phases[servo] * (float)pwm_period), false);
+          apply_phase(servo, false);
         }
 
         // Set the new wrap (should be 1 less than the period to get full 0 to 100%)
@@ -249,7 +249,7 @@ namespace servo {
   void ServoCluster::phase(uint8_t servo, float phase, bool load) {
     assert(servo < pwms.get_chan_count());
     servo_phases[servo] = MIN(MAX(phase, 0.0f), 1.0f);
-    pwms.set_chan_offset(servo, (uint32_t)(servo_phases[servo] * (float)pwms.get_wrap()), load);
+    apply_phase(servo, load);
   }
 
   void ServoCluster::phase(const uint8_t *servos, uint8_t length, float phase, bool load) {
@@ -299,7 +299,7 @@ namespace servo {
           if(states[servo].is_enabled()) {
             apply_pulse(servo, states[servo].get_pulse(), false);
           }
-          pwms.set_chan_offset(servo, (uint32_t)(servo_phases[servo] * (float)pwm_period), false);
+          apply_phase(servo, false);
         }
 
         // Set the new wrap (should be 1 less than the period to get full 0 to 100%)
@@ -507,6 +507,10 @@ namespace servo {
 
   void ServoCluster::apply_pulse(uint8_t servo, float pulse, bool load) {
     pwms.set_chan_level(servo, ServoState::pulse_to_level(pulse, pwm_period, pwm_frequency), load);
+  }
+
+  void ServoCluster::apply_phase(uint8_t servo, bool load) {
+    pwms.set_chan_offset(servo, (uint32_t)(servo_phases[servo] * (float)pwm_period), load);
   }
 
   bool ServoCluster::allocate_servo_states(uint8_t servo_count) {

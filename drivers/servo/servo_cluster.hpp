@@ -124,6 +124,7 @@ namespace servo {
     //--------------------------------------------------
   private:
     void apply_pulse(uint8_t servo, float pulse, bool load);
+    void apply_phase(uint8_t servo, bool load);
     bool allocate_servo_states(uint8_t servo_count);
     void create_servo_states(CalibrationType default_type, bool auto_phase);
     void create_servo_states(const Calibration& calibration, bool auto_phase);
