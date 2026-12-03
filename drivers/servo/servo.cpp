@@ -12,7 +12,11 @@ namespace servo {
   }
 
   Servo::~Servo() {
-    gpio_set_function(servo_pin, GPIO_FUNC_NULL);
+    // Check if the pin is still on PWM. A pin on any other function, such as PIO, must
+    // have been taken by another driver since this one stopped using it
+    if(gpio_get_function(servo_pin) == GPIO_FUNC_PWM) {
+      gpio_set_function(servo_pin, GPIO_FUNC_NULL);
+    }
   }
 
   bool Servo::init() {
