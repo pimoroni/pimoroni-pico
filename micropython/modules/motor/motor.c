@@ -35,6 +35,10 @@ MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_speed_obj, 2, MotorCluster_speed);
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_all_to_speed_obj, 1, MotorCluster_all_to_speed);
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_phase_obj, 2, MotorCluster_phase);
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_all_to_phase_obj, 1, MotorCluster_all_to_phase);
+#if PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_alignment_obj, 2, MotorCluster_alignment);
+MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_all_to_alignment_obj, 1, MotorCluster_all_to_alignment);
+#endif
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_frequency_obj, 1, MotorCluster_frequency);
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_stop_obj, 2, MotorCluster_stop);
 MP_DEFINE_CONST_FUN_OBJ_KW(MotorCluster_stop_all_obj, 1, MotorCluster_stop_all);
@@ -98,6 +102,10 @@ static const mp_rom_map_elem_t MotorCluster_locals_dict_table[] = {
     { MP_ROM_QSTR(MP_QSTR_all_to_speed), MP_ROM_PTR(&MotorCluster_all_to_speed_obj) },
     { MP_ROM_QSTR(MP_QSTR_phase), MP_ROM_PTR(&MotorCluster_phase_obj) },
     { MP_ROM_QSTR(MP_QSTR_all_to_phase), MP_ROM_PTR(&MotorCluster_all_to_phase_obj) },
+#if PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+    { MP_ROM_QSTR(MP_QSTR_alignment), MP_ROM_PTR(&MotorCluster_alignment_obj) },
+    { MP_ROM_QSTR(MP_QSTR_all_to_alignment), MP_ROM_PTR(&MotorCluster_all_to_alignment_obj) },
+#endif
     { MP_ROM_QSTR(MP_QSTR_frequency), MP_ROM_PTR(&MotorCluster_frequency_obj) },
     { MP_ROM_QSTR(MP_QSTR_stop), MP_ROM_PTR(&MotorCluster_stop_obj) },
     { MP_ROM_QSTR(MP_QSTR_stop_all), MP_ROM_PTR(&MotorCluster_stop_all_obj) },
@@ -296,6 +304,11 @@ static const mp_map_elem_t motor_globals_table[] = {
 
     { MP_ROM_QSTR(MP_QSTR_FAST_DECAY), MP_ROM_INT(0x00) },
     { MP_ROM_QSTR(MP_QSTR_SLOW_DECAY), MP_ROM_INT(0x01) },
+#if PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+    { MP_ROM_QSTR(MP_QSTR_LEFT_ALIGN), MP_ROM_INT(0x00) },
+    { MP_ROM_QSTR(MP_QSTR_CENTRE_ALIGN), MP_ROM_INT(0x01) },
+    { MP_ROM_QSTR(MP_QSTR_RIGHT_ALIGN), MP_ROM_INT(0x02) },
+#endif
 };
 static MP_DEFINE_CONST_DICT(mp_module_motor_globals, motor_globals_table);
 

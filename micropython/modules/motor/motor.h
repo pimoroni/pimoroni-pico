@@ -1,6 +1,12 @@
 // Include MicroPython API.
 #include "py/runtime.h"
 
+// Whether MotorCluster offers alignment(), off unless a board's mpconfigboard.h turns it on.
+// Its methods and names cost flash whether called or not
+#ifndef PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+#define PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT (0)
+#endif
+
 /***** Extern of Class Definition *****/
 extern const mp_obj_type_t Motor_type;
 extern const mp_obj_type_t MotorCluster_type;
@@ -44,6 +50,10 @@ extern mp_obj_t MotorCluster_speed(size_t n_args, const mp_obj_t *pos_args, mp_m
 extern mp_obj_t MotorCluster_all_to_speed(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
 extern mp_obj_t MotorCluster_phase(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
 extern mp_obj_t MotorCluster_all_to_phase(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
+#if PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+extern mp_obj_t MotorCluster_alignment(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
+extern mp_obj_t MotorCluster_all_to_alignment(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
+#endif
 extern mp_obj_t MotorCluster_frequency(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
 extern mp_obj_t MotorCluster_stop(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);
 extern mp_obj_t MotorCluster_stop_all(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args);

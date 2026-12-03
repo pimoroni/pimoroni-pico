@@ -1149,6 +1149,95 @@ extern mp_obj_t MotorCluster_all_to_phase(size_t n_args, const mp_obj_t *pos_arg
     return mp_const_none;
 }
 
+#if PIMORONI_ENABLE_MOTOR_CLUSTER_ALIGNMENT
+// Convert a Python alignment to a PulseAlignment, raising if it names none
+static PulseAlignment motor_alignment_from_obj(mp_obj_t object) {
+    int alignment = mp_obj_get_int(object);
+    if(alignment < LEFT_ALIGN || alignment > RIGHT_ALIGN) {
+        mp_raise_ValueError(MP_ERROR_TEXT("alignment out of range. Expected LEFT_ALIGN (0), CENTRE_ALIGN (1) or RIGHT_ALIGN (2)"));
+    }
+    return (PulseAlignment)alignment;
+}
+
+extern mp_obj_t MotorCluster_alignment(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args) {
+    enum { ARG_self, ARG_motor, ARG_alignment, ARG_load };
+    static const mp_arg_t allowed_args[] = {
+        { MP_QSTR_, MP_ARG_REQUIRED | MP_ARG_OBJ },
+        { MP_QSTR_motor, MP_ARG_REQUIRED | MP_ARG_OBJ },
+        { MP_QSTR_alignment, MP_ARG_OBJ, { .u_obj = mp_const_none }},
+        { MP_QSTR_load, MP_ARG_BOOL, { .u_bool = true }},
+    };
+
+    // Parse args.
+    mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
+    mp_arg_parse_all(n_args, pos_args, kw_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);
+
+    _MotorCluster_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _MotorCluster_obj_t);
+
+    int motor_count = (int)self->cluster->count();
+    if(motor_count == 0)
+        mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
+    else {
+        if(n_args <= 2) {
+            int motor = mp_obj_get_int(args[ARG_motor].u_obj);
+            if(motor < 0 || motor >= motor_count)
+                mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
+            else
+                return mp_obj_new_int((int)self->cluster->alignment((uint)motor));
+        }
+        else {
+            PulseAlignment alignment = motor_alignment_from_obj(args[ARG_alignment].u_obj);
+
+            // Determine what motor(s) to modify
+            const mp_obj_t object = args[ARG_motor].u_obj;
+            if(mp_obj_is_int(object)) {
+                int motor = mp_obj_get_int(object);
+                if(motor < 0 || motor >= motor_count)
+                    mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("motor out of range. Expected 0 to %d"), motor_count - 1);
+                else
+                    self->cluster->alignment((uint)motor, alignment, args[ARG_load].u_bool);
+            }
+            else {
+                size_t length = 0;
+                mp_obj_t *items = nullptr;
+                pimoroni_tuple_or_list(object, &items, &length);
+
+                // Create and populate a local array of motor indices
+                uint8_t *motors = pimoroni_motors_from_items(items, length, motor_count);
+
+                self->cluster->alignment(motors, length, alignment, args[ARG_load].u_bool);
+                delete[] motors;
+            }
+        }
+    }
+    return mp_const_none;
+}
+
+extern mp_obj_t MotorCluster_all_to_alignment(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args) {
+    enum { ARG_self, ARG_alignment, ARG_load };
+    static const mp_arg_t allowed_args[] = {
+        { MP_QSTR_, MP_ARG_REQUIRED | MP_ARG_OBJ },
+        { MP_QSTR_alignment, MP_ARG_REQUIRED | MP_ARG_OBJ },
+        { MP_QSTR_load, MP_ARG_BOOL, { .u_bool = true }},
+    };
+
+    // Parse args.
+    mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
+    mp_arg_parse_all(n_args, pos_args, kw_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);
+
+    _MotorCluster_obj_t *self = MP_OBJ_TO_PTR2(args[ARG_self].u_obj, _MotorCluster_obj_t);
+
+    int motor_count = (int)self->cluster->count();
+    if(motor_count == 0)
+        mp_raise_ValueError(MP_ERROR_TEXT("this cluster does not have any motors"));
+    else {
+        PulseAlignment alignment = motor_alignment_from_obj(args[ARG_alignment].u_obj);
+        self->cluster->all_to_alignment(alignment, args[ARG_load].u_bool);
+    }
+    return mp_const_none;
+}
+#endif
+
 extern mp_obj_t MotorCluster_frequency(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args) {
     enum { ARG_self, ARG_freq };
     static const mp_arg_t allowed_args[] = {
