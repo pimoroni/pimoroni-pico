@@ -127,6 +127,7 @@ namespace pimoroni {
   void InkyFrame::sleep_until(int second, int minute, int hour, int day) {
     if(second != -1 || minute != -1 || hour != -1 || day != -1) {
       // set an alarm to wake inky up at the specified time and day
+      rtc.clear_alarm_flag();
       rtc.set_alarm(second, minute, hour, day);
       rtc.enable_alarm_interrupt(true);
     }
