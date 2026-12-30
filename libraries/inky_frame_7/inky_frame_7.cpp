@@ -114,6 +114,7 @@ namespace pimoroni {
       // is 255 minutes or around 4.5 hours which is the longest timer the RTC
       // supports, to sleep any longer we need to specify a date and time to
       // wake up
+      rtc.clear_timer_flag();
       rtc.set_timer(wake_in_minutes, PCF85063A::TIMER_TICK_1_OVER_60HZ);
       rtc.enable_timer_interrupt(true, false);
     }
@@ -126,6 +127,7 @@ namespace pimoroni {
   void InkyFrame::sleep_until(int second, int minute, int hour, int day) {
     if(second != -1 || minute != -1 || hour != -1 || day != -1) {
       // set an alarm to wake inky up at the specified time and day
+      rtc.clear_alarm_flag();
       rtc.set_alarm(second, minute, hour, day);
       rtc.enable_alarm_interrupt(true);
     }
