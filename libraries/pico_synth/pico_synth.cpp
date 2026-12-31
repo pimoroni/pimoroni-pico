@@ -22,11 +22,18 @@ namespace pimoroni {
   }
 
 
+  // get_audio_frame() runs in an interrupt and skips channels that are OFF, so
+  // hide the channel while its envelope changes and publish the new phase last
+  #define PICO_SYNTH_BARRIER() __asm__ volatile("" ::: "memory")
+
   void AudioChannel::trigger_attack() {
+    adsr_phase = ADSRPhase::OFF;
+    PICO_SYNTH_BARRIER();
     adsr_frame = 0;
-    adsr_phase = ADSRPhase::ATTACK;
     adsr_end_frame = (attack_ms * sample_rate) / 1000;
     adsr_step = (int32_t(0xffffff) - int32_t(adsr_level)) / int32_t(adsr_end_frame);
+    PICO_SYNTH_BARRIER();
+    adsr_phase = ADSRPhase::ATTACK;
   }
 
   void AudioChannel::trigger_decay() {
@@ -44,10 +51,13 @@ namespace pimoroni {
   }
 
   void AudioChannel::trigger_release() {
+    adsr_phase = ADSRPhase::OFF;
+    PICO_SYNTH_BARRIER();
     adsr_frame = 0;
-    adsr_phase = ADSRPhase::RELEASE;
     adsr_end_frame = (release_ms * sample_rate) / 1000;
     adsr_step = (int32_t(0) - int32_t(adsr_level)) / int32_t(adsr_end_frame);
+    PICO_SYNTH_BARRIER();
+    adsr_phase = ADSRPhase::RELEASE;
   }
 
   void AudioChannel::off() {
